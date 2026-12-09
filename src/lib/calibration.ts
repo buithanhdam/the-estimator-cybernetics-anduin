@@ -39,10 +39,13 @@ export function walkForwardFactors(jobs: CalibrationJob[]): CalibrationResult {
 }
 
 export function factorsForWeek(result: CalibrationResult, week: number | null | undefined): FactorTable {
-  if (week != null && result.history[week]) return result.history[week]
-  const weeks = Object.keys(result.history)
+  if (week == null) return result.current
+  const keys = Object.keys(result.history)
     .map(Number)
     .sort((a, b) => a - b)
-  if (weeks.length === 0) return {}
-  return result.history[weeks[weeks.length - 1]] ?? {}
+  let chosen: FactorTable | undefined
+  for (const k of keys) {
+    if (k <= week) chosen = result.history[k]
+  }
+  return chosen ?? {}
 }

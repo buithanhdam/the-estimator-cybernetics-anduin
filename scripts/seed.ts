@@ -1,18 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { neon } from '@neondatabase/serverless'
+import { loadEnvFile } from './env'
 import { estimateRequest, round2, RUBRIC_VERSION } from '../src/lib/rubric'
 import { DOC_TYPE_LABELS } from '../src/types'
 import type { ActualItem, DocType, Feature, ScopeDocument, Tier } from '../src/types'
 
-function loadEnvFile() {
-  if (!existsSync('.env')) return
-  for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/)
-    if (m && process.env[m[1]] === undefined) {
-      process.env[m[1]] = m[2].replace(/^["']|["']$/g, '')
-    }
-  }
-}
 loadEnvFile()
 
 const DATABASE_URL = process.env.DATABASE_URL ?? process.env.VITE_DATABASE_URL ?? ''

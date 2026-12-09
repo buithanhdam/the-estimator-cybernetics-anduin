@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless'
+import { config } from './config'
 import type {
   ActualItem,
   ActualRow,
@@ -24,13 +25,18 @@ const T = {
   actuals: `${SCHEMA}.actuals`,
 }
 
-const DATABASE_URL = import.meta.env.VITE_DATABASE_URL ?? ''
+export const isDbConfigured = () => config.databaseUrl.length > 0
 
-export const isDbConfigured = () => DATABASE_URL.length > 0
+let cachedSql: ReturnType<typeof neon> | null = null
 
-export const sql = isDbConfigured() ? neon(DATABASE_URL) : null
+export function getSql() {
+  if (!isDbConfigured()) return null
+  if (!cachedSql) cachedSql = neon(config.databaseUrl)
+  return cachedSql
+}
 
 async function q<T>(query: string, params: unknown[] = []): Promise<T[]> {
+  const sql = getSql()
   if (!sql) throw new Error('Database not configured: set VITE_DATABASE_URL in your environment')
   const res = (await sql.query(query, params)) as unknown as T[]
   return res ?? []

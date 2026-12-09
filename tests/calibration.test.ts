@@ -51,9 +51,16 @@ describe('factorsForWeek', () => {
     expect(factorsForWeek(result, 1).subscription_agreement).toBeCloseTo(1 - ALPHA + ALPHA * 1.5)
   })
 
-  it('falls back to the latest snapshot for later weeks with no new jobs', () => {
+  it('falls back to the latest snapshot at or before the requested week', () => {
     const result = walkForwardFactors([job(0, 10, 15)])
     expect(factorsForWeek(result, 5).subscription_agreement).toBeCloseTo(1 - ALPHA + ALPHA * 1.5)
+  })
+
+  it('never applies future factors: week 0 sees an empty table', () => {
+    const result = walkForwardFactors([job(0, 10, 15), job(1, 10, 12)])
+    expect(factorsForWeek(result, 0)).toEqual({})
+    expect(factorsForWeek(result, 1).subscription_agreement).toBeCloseTo(1 - ALPHA + ALPHA * 1.5)
+    expect(factorsForWeek(result, 2).subscription_agreement).toBeCloseTo(result.current.subscription_agreement)
   })
 
   it('returns current factors when week is null', () => {
