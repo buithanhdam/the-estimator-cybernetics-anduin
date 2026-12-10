@@ -1,9 +1,12 @@
+import { Suspense, lazy } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
-import DashboardPage from './pages/DashboardPage'
-import QueuePage from './pages/QueuePage'
-import IntakePage from './pages/IntakePage'
-import RequestDetailPage from './pages/RequestDetailPage'
-import AnalyticsPage from './pages/AnalyticsPage'
+import { Spinner } from './components/ui'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const QueuePage = lazy(() => import('./pages/QueuePage'))
+const IntakePage = lazy(() => import('./pages/IntakePage'))
+const RequestDetailPage = lazy(() => import('./pages/RequestDetailPage'))
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'))
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
@@ -39,11 +42,11 @@ export default function App() {
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/queue" element={<QueuePage />} />
-          <Route path="/intake" element={<IntakePage />} />
-          <Route path="/requests/:id" element={<RequestDetailPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/" element={<Suspense fallback={<Spinner />}><DashboardPage /></Suspense>} />
+          <Route path="/queue" element={<Suspense fallback={<Spinner />}><QueuePage /></Suspense>} />
+          <Route path="/intake" element={<Suspense fallback={<Spinner />}><IntakePage /></Suspense>} />
+          <Route path="/requests/:id" element={<Suspense fallback={<Spinner />}><RequestDetailPage /></Suspense>} />
+          <Route path="/analytics" element={<Suspense fallback={<Spinner />}><AnalyticsPage /></Suspense>} />
         </Routes>
       </main>
     </div>

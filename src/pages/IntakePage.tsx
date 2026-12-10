@@ -183,12 +183,15 @@ export default function IntakePage() {
             </Section>
           )}
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-end gap-3">
+            {scope.documents.length === 0 ? (
+              <span className="text-xs text-amber-600">Add at least one document before saving.</span>
+            ) : null}
             <button
               type="button"
               className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
               onClick={save}
-              disabled={saving}
+              disabled={saving || scope.documents.length === 0}
             >
               {saving ? 'Saving…' : 'Save request & open detail'}
             </button>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import ScopeEditor from '../components/ScopeEditor'
-import { Badge, ErrorBox, Section, Spinner, StatusBadge, fmtDate, fmtHours, num } from '../components/ui'
+import { Badge, ErrorBox, Section, Spinner, StatusBadge, copyText, fmtDate, fmtHours, num } from '../components/ui'
 import { addActual, addEstimate, getRequest, replaceDocuments, setRequestStatus } from '../lib/db'
 import { loadCurrentFactors, num as toNum } from '../lib/analytics'
 import type { FactorTable } from '../lib/calibration'
@@ -115,13 +115,10 @@ export default function RequestDetailPage() {
     if (!data) return
     const q = data.missing_items.map((m, i) => `${i + 1}. ${m.question}${m.why_it_matters ? ` (${m.why_it_matters})` : ''}`).join('\n')
     const text = `Hi ${data.request.client_name},\n\nBefore we confirm the scope and timeline, could you help us with the following:\n\n${q}\n\nThank you!`
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setError('Clipboard write failed — select the questions manually.')
-    }
+    const ok = await copyText(text)
+    setCopied(ok)
+    setTimeout(() => setCopied(false), 2000)
+    if (!ok) setError('Clipboard write failed — select the questions manually.')
   }
 
   if (!id) return <ErrorBox message="Missing request id." />
