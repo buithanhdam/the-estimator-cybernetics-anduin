@@ -6,9 +6,12 @@ coverage/
 *.log
 .env*
 !.env.example
+<<<<<<< HEAD
 # Node / Vite
 node_modules/
 dist/
 coverage/
 *.local
 docs/
+=======
+>>>>>>> aistudio/main
