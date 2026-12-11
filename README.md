@@ -19,7 +19,7 @@ The prompt contains three distinct pains, and the tool addresses all three:
 
 ## What I built
 
-A TypeScript SPA (Vite + React) with four working modules:
+A TypeScript app (Vite + React) served by a thin Express wrapper, with four working modules:
 
 1. **Intake Triage** — paste a client email; an LLM (GLM via Z.AI, OpenAI-compatible API) extracts documents (type, page/field counts, complexity tier, special features), deliverables, a **missing-information checklist** (questions to send back to the client, with why each matters), assumptions and risks. The scope is fully editable before estimating. A heuristic fallback parser keeps the app working if the LLM is unavailable.
 2. **Structured Estimate** — a transparent rubric converts the scope into hours with a per-line breakdown ("why this number"), a confidence level, and versioned estimates with a calibration-factor snapshot.
@@ -83,9 +83,10 @@ factor[type] ← (1 − α) × factor[type] + α × (actual / naive)
 |---|---|
 | App | Vite + React 19 + TypeScript + Tailwind CSS 4 + Recharts |
 | Logic | Pure TS modules: `lib/rubric.ts`, `lib/calibration.ts`, `lib/analytics.ts` (unit-tested with Vitest) |
-| DB | Neon Postgres, accessed directly from the SPA via `@neondatabase/serverless` (SQL-over-HTTP), schema `estimator_aduin` |
-| LLM | Z.AI GLM `glm-5.3-flash` (OpenAI-compatible chat completions) |
-| Hosting | Static SPA — deploys to AI Studio / Vercel / Netlify with no server component |
+| DB | Neon Postgres (schema `estimator_aduin`) — SQL runs server-side via `@neondatabase/serverless` |
+| LLM | Z.AI GLM `glm-5.3-flash` (OpenAI-compatible chat completions), called server-side |
+| Auth | Access-key gate on every `/api/*` route (IP block + rate limiting included) |
+| Runtime | One Express process serves the built SPA and the API — AI Studio / Render / any Node host |
 
 ## Data model
 
@@ -94,17 +95,18 @@ factor[type] ← (1 − α) × factor[type] + α × (actual / naive)
 ## Run locally
 
 ```bash
-cp .env.example .env        # set VITE_DATABASE_URL + VITE_LLM_API_KEY
+cp .env.example .env        # set ACCESS_KEY + DATABASE_URL + LLM_API_KEY (all server-side)
 npm install
 npx tsx scripts/apply-schema.ts   # create schema estimator_aduin (also runnable via Neon SQL editor)
 npm run seed                        # 10 weeks of synthetic history with actuals
-npm run dev
+npm run dev                         # Express on http://localhost:3000 — serves the SPA and the API
 ```
 
 Tests: `npm test` (19 unit tests) · Typecheck: `npm run typecheck` · Build: `npm run build`.
 
 ## Live walkthrough (≈5 minutes)
 
+0. **Unlock** — enter the workspace access key once (AccessGate); the browser stores it and sends it with every API call. Credentials never reach the client bundle.
 1. **Dashboard** — open requests, naive vs calibrated error cards, accuracy trend.
 2. **New intake** — load the sample email, *Parse scope* (AI badge), review/edit the extracted scope and missing-info questions, save.
 3. **Request detail** — *Generate estimate* with the calibration toggle off and on to see naive vs learned hours and the per-line rubric breakdown.
@@ -115,8 +117,7 @@ Tests: `npm test` (19 unit tests) · Typecheck: `npm run typecheck` · Build: `n
 ## Assumptions & limitations
 
 - Demo data is **synthetic** (no access to real Anduin data); intake accepts pasted text, not raw PDFs (OCR is out of scope for this exercise).
-- Single-user demo: no auth. The LLM key lives in the client bundle (documented trade-off for a free-tier demo; production would route calls through a thin server proxy with a spend-capped or server-side key).
-- The database URL is likewise client-side by design (single-URL, owner-managed permissions on Neon).
+- Access is a **shared workspace key**, not per-user accounts; the LLM key and DB URL live **server-side only** — the browser never sees them. (v1 shipped as a pure SPA and documented the key-in-bundle trade-off; the Express wrapper now closes it.)
 
 ## What I would build next
 
