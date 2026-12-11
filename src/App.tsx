@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { Suspense, lazy } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { Spinner } from './components/ui'
@@ -52,13 +51,4 @@ export default function App() {
       </main>
     </div>
   )
-=======
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-export default function App() {
-  return <div></div>;
->>>>>>> aistudio/main
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Badge, ErrorBox, Section, Spinner, StatCard, StatusBadge, fmtPct } from '../components/ui'
+import { Badge, ErrorBox, Section, Spinner, StatCard, StatusBadge, fmtDate, fmtPct } from '../components/ui'
 import { isDbConfigured } from '../lib/db'
 import { isLlmConfigured } from '../lib/llm'
 import { loadAnalytics, type AnalyticsData } from '../lib/analytics'
@@ -81,7 +81,7 @@ export default function DashboardPage() {
                       <Link to={`/requests/${r.id}`} className="text-sm font-medium text-slate-800 hover:text-sky-700">
                         {r.client_name} — {r.title}
                       </Link>
-                      <div className="text-xs text-slate-500">{r.received_at.slice(0, 10)}</div>
+                      <div className="text-xs text-slate-500">{fmtDate(r.received_at)}</div>
                     </div>
                     <StatusBadge status={r.status} />
                   </li>

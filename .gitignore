@@ -1,17 +1,11 @@
+# Node / Vite
 node_modules/
 build/
 dist/
 coverage/
 .DS_Store
 *.log
-.env*
-!.env.example
-<<<<<<< HEAD
-# Node / Vite
-node_modules/
-dist/
-coverage/
 *.local
 docs/
-=======
->>>>>>> aistudio/main
+.env*
+!.env.example

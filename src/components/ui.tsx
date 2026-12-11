@@ -57,7 +57,7 @@ export function ErrorBox({ message }: { message: string }) {
 }
 
 export const fmtHours = (n: number) => `${(Math.round(n * 10) / 10).toFixed(1)}h`
-export const fmtDate = (iso: string) =>
+export const fmtDate = (iso: string | Date) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 export const fmtPct = (x: number) => `${x.toFixed(1)}%`
 export const num = (v: unknown) => (typeof v === 'number' ? v : Number.parseFloat(String(v)) || 0)
