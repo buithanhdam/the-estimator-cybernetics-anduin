@@ -17,7 +17,7 @@ export default function AnalyticsPage() {
   }, [])
 
   if (!isDbConfigured()) {
-    return <ErrorBox message="Database not configured — set VITE_DATABASE_URL in your .env." />
+    return <ErrorBox message="Database not configured — set DATABASE_URL in your server .env or Secrets." />
   }
   if (error) return <ErrorBox message={error} />
   if (!data) return <Spinner />

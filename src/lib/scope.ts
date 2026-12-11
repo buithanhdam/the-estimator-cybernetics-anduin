@@ -1,5 +1,5 @@
-import { DOC_TYPES, FEATURES, TIERS } from '../types'
-import type { Feature, MissingItem, ParsedScope, ScopeDocument } from '../types'
+import { DOC_TYPES, FEATURES, TIERS } from '../types.ts'
+import type { Feature, MissingItem, ParsedScope, ScopeDocument } from '../types.ts'
 
 function oneOf<T extends string>(list: readonly T[], value: unknown, fallback: T): T {
   return typeof value === 'string' && (list as readonly string[]).includes(value) ? (value as T) : fallback

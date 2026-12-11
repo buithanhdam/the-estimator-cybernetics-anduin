@@ -25,9 +25,9 @@ export default function DashboardPage() {
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
       {!isDbConfigured() ? (
-        <ErrorBox message="Database not configured — set VITE_DATABASE_URL in your .env (see .env.example)." />
+        <ErrorBox message="Database not configured — set DATABASE_URL in your server .env or Secrets." />
       ) : !isLlmConfigured() ? (
-        <ErrorBox message="LLM key not configured — intake parsing will use the heuristic fallback. Set VITE_LLM_API_KEY for AI parsing." />
+        <ErrorBox message="LLM key not configured — intake parsing will use the heuristic fallback. Set LLM_API_KEY on the server for AI parsing." />
       ) : null}
 
       {error ? <ErrorBox message={error} /> : null}

@@ -1,7 +1,8 @@
 import { loadEnvFile } from './env'
-import { loadAnalytics, loadCurrentFactors } from '../src/lib/analytics'
-import { addActual, addEstimate, createRequest } from '../src/lib/db'
-import { isLlmConfigured, parseIntakeWithLlm } from '../src/lib/llm'
+import { computeJobs } from '../src/lib/analytics'
+import { walkForwardFactors } from '../src/lib/calibration'
+import { addActual, addEstimate, createRequest, listActuals, listEstimates, listRequests } from '../server/db'
+import { isLlmConfigured, parseIntakeWithLlm } from '../server/llm'
 import { estimateRequest, RUBRIC_VERSION } from '../src/lib/rubric'
 import { SAMPLE_EMAILS } from '../src/lib/samples'
 import type { ActualItem } from '../src/types'
@@ -13,7 +14,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10
 async function main() {
   console.log('1) Parsing sample email with GLM…')
   if (!isLlmConfigured()) {
-    throw new Error('LLM key missing — set VITE_LLM_API_KEY in .env')
+    throw new Error('LLM key missing — set LLM_API_KEY in .env')
   }
   const sample = SAMPLE_EMAILS[0].text
   const scope = await parseIntakeWithLlm(sample)
@@ -35,7 +36,8 @@ async function main() {
   console.log(`   request id: ${req.id}`)
 
   console.log('3) Learning calibration factors from completed history…')
-  const factors = await loadCurrentFactors()
+  const [reqs0, ests0, acts0] = await Promise.all([listRequests(), listEstimates(), listActuals()])
+  const factors = walkForwardFactors(computeJobs(reqs0, ests0, acts0)).current
   const factorText = Object.entries(factors)
     .map(([k, v]) => `${k}=${v.toFixed(2)}`)
     .join(', ')
@@ -61,16 +63,10 @@ async function main() {
   }))
   await addActual(req.id, items, 'e2e test run')
 
-  console.log('6) Loading analytics…')
-  const a = await loadAnalytics()
-  console.log(`   status counts: ${JSON.stringify(a.statusCounts)}`)
-  console.log(
-    `   overall MAPE — naive ${a.overall.naivePct.toFixed(1)}% vs calibrated ${a.overall.calibratedPct.toFixed(1)}% (n=${a.overall.completed})`,
-  )
-  console.log(
-    `   weekly: ${a.weeklyMape.map((w) => `w${w.week} ${w.naivePct ?? '-'}% → ${w.calibratedPct ?? '-'}%`).join(' | ')}`,
-  )
-  console.log('E2E OK — parse → create → estimate → actual → analytics all worked')
+  console.log('6) Verifying persisted requests…')
+  const allReqs = await listRequests()
+  console.log(`   total requests in DB: ${allReqs.length}`)
+  console.log('E2E OK — parse → create → estimate → actual all worked')
 }
 
 main().catch((e) => {

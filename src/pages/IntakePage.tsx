@@ -4,7 +4,7 @@ import ScopeEditor from '../components/ScopeEditor'
 import { Badge, ErrorBox, Section } from '../components/ui'
 import { createRequest } from '../lib/db'
 import { heuristicParse } from '../lib/fallbackParse'
-import { parseIntakeWithLlm, isLlmConfigured } from '../lib/llm'
+import { parseIntakeScope } from '../lib/llm'
 import { SAMPLE_EMAILS } from '../lib/samples'
 import type { ParsedScope } from '../types'
 
@@ -31,19 +31,15 @@ export default function IntakePage() {
     setLoading(true)
     try {
       let s: ParsedScope
-      if (isLlmConfigured()) {
-        try {
-          s = await parseIntakeWithLlm(rawText)
-          setParser('ai')
-        } catch (e) {
-          s = heuristicParse(rawText)
-          setParser('heuristic')
-          setError(`AI parse failed — used the heuristic fallback instead. (${(e as Error).message})`)
-        }
-      } else {
+      try {
+        const res = await parseIntakeScope(rawText)
+        s = res.scope
+        setParser(res.parser)
+        if (res.warning) setError(res.warning)
+      } catch (e) {
         s = heuristicParse(rawText)
         setParser('heuristic')
-        setError('LLM key not configured — used the heuristic fallback. Set VITE_LLM_API_KEY for AI parsing.')
+        setError((e as Error).message)
       }
       setScope(s)
       setClient(s.client ?? '')

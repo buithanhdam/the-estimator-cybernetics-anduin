@@ -1,22 +1,18 @@
-type EnvRecord = Record<string, string | undefined>
+const capabilities = {
+  dbReady: true,
+  llmReady: true,
+}
 
-function readProcessEnv(key: string): string | undefined {
-  const proc = (globalThis as { process?: { env?: EnvRecord } }).process
-  return proc?.env?.[key]
+export function setServerCapabilities(next: { dbReady: boolean; llmReady: boolean }) {
+  capabilities.dbReady = next.dbReady
+  capabilities.llmReady = next.llmReady
 }
 
 export const config = {
-  get databaseUrl() {
-    return import.meta.env.VITE_DATABASE_URL ?? readProcessEnv('VITE_DATABASE_URL') ?? ''
+  get dbReady() {
+    return capabilities.dbReady
   },
-  get llmBaseUrl() {
-    const raw = import.meta.env.VITE_LLM_BASE_URL ?? readProcessEnv('VITE_LLM_BASE_URL') ?? 'https://api.z.ai/api/paas/v4'
-    return (raw || 'https://api.z.ai/api/paas/v4').replace(/\/+$/, '')
-  },
-  get llmApiKey() {
-    return import.meta.env.VITE_LLM_API_KEY ?? readProcessEnv('VITE_LLM_API_KEY') ?? ''
-  },
-  get llmModel() {
-    return (import.meta.env.VITE_LLM_MODEL ?? readProcessEnv('VITE_LLM_MODEL')) || 'glm-5.3-flash'
+  get llmReady() {
+    return capabilities.llmReady
   },
 }
